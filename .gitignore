@@ -1,0 +1,19 @@
+# Config with credentials
+includes/config.php
+
+# Uploads (private images)
+uploads/*.jpg
+uploads/*.png
+uploads/*.gif
+uploads/*.jpeg
+uploads/*.webp
+
+# Keep security files
+!uploads/.htaccess
+!uploads/index.php
+
+# Logs and cache
+*.log
+.DS_Store
+Thumbs.db
+__MACOSX/
