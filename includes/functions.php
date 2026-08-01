@@ -201,6 +201,19 @@ function handleContactFormSubmission($returnPath = 'contact.php')
     $name = isset($_POST['name']) ? trim((string) $_POST['name']) : '';
     $email = isset($_POST['email']) ? trim((string) $_POST['email']) : '';
     $body = isset($_POST['message']) ? trim((string) $_POST['message']) : '';
+    $projectType = isset($_POST['project_type']) ? trim((string) $_POST['project_type']) : '';
+    $projectType = strip_tags($projectType);
+    $allowedProjectTypes = [
+        'AI Chatbot / LLM App',
+        'RAG Pipeline',
+        'Automation (n8n)',
+        'Full-Stack Platform',
+        'ML / Data Engineering',
+        'Other',
+    ];
+    if ($projectType !== '' && !in_array($projectType, $allowedProjectTypes, true)) {
+        $projectType = 'Other';
+    }
 
     if ($name === '') {
         setFlash('Please enter your name.', 'error');
@@ -215,6 +228,10 @@ function handleContactFormSubmission($returnPath = 'contact.php')
     if ($body === '') {
         setFlash('Please enter your message.', 'error');
         redirect($returnPath);
+    }
+
+    if ($projectType !== '') {
+        $body = '[Project Type: ' . $projectType . "]\n\n" . $body;
     }
 
     if (function_exists('mb_substr')) {
@@ -238,6 +255,247 @@ function handleContactFormSubmission($returnPath = 'contact.php')
 
     setFlash('Thank you! Your message has been sent successfully.', 'success');
     redirect($returnPath);
+}
+
+/**
+ * Whether learning tables exist (courses / ebooks feature).
+ */
+function learningTablesReady(): bool
+{
+    try {
+        db()->query('SELECT 1 FROM learning_items LIMIT 1');
+        db()->query('SELECT 1 FROM enrollments LIMIT 1');
+        return true;
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
+/**
+ * Default catalogue used when DB is empty or tables are missing.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function learningItemsFallback(): array
+{
+    return [
+        [
+            'id' => 1,
+            'title' => 'RAG Pipelines from Scratch',
+            'slug' => 'rag-pipelines-from-scratch',
+            'item_type' => 'course',
+            'description' => 'Build production RAG systems with ChromaDB/FAISS, embeddings, and local or cloud LLMs.',
+            'level' => 'Intermediate',
+            'duration' => '6 weeks',
+            'price_label' => 'Free',
+            'access_url' => '#',
+            'cover_image' => '',
+            'published' => 1,
+            'sort_order' => 1,
+        ],
+        [
+            'id' => 2,
+            'title' => 'LLM Apps with FastAPI & React',
+            'slug' => 'llm-apps-fastapi-react',
+            'item_type' => 'course',
+            'description' => 'Design and ship chat UIs, tool-calling backends, and secure API wrappers for OpenAI, Claude, and Ollama.',
+            'level' => 'Intermediate',
+            'duration' => '5 weeks',
+            'price_label' => 'Free',
+            'access_url' => '#',
+            'cover_image' => '',
+            'published' => 1,
+            'sort_order' => 2,
+        ],
+        [
+            'id' => 3,
+            'title' => 'n8n Automation for Education & Care',
+            'slug' => 'n8n-automation-education-care',
+            'item_type' => 'course',
+            'description' => 'Automate onboarding, WhatsApp alerts, Sheets sync, and Moodle workflows used in real UK client projects.',
+            'level' => 'Beginner',
+            'duration' => '4 weeks',
+            'price_label' => 'Free',
+            'access_url' => '#',
+            'cover_image' => '',
+            'published' => 1,
+            'sort_order' => 3,
+        ],
+        [
+            'id' => 4,
+            'title' => 'AI Engineer Career Playbook',
+            'slug' => 'ai-engineer-career-playbook',
+            'item_type' => 'ebook',
+            'description' => 'A practical guide to skills, portfolio projects, and interview prep for AI engineering roles.',
+            'level' => 'All levels',
+            'duration' => '48 pages',
+            'price_label' => 'Free',
+            'access_url' => '#',
+            'cover_image' => '',
+            'published' => 1,
+            'sort_order' => 4,
+        ],
+        [
+            'id' => 5,
+            'title' => 'Prompt Engineering Handbook',
+            'slug' => 'prompt-engineering-handbook',
+            'item_type' => 'ebook',
+            'description' => 'Patterns for reliable prompts, evaluation checklists, and RAG-friendly query design.',
+            'level' => 'Beginner',
+            'duration' => '36 pages',
+            'price_label' => 'Free',
+            'access_url' => '#',
+            'cover_image' => '',
+            'published' => 1,
+            'sort_order' => 5,
+        ],
+        [
+            'id' => 6,
+            'title' => 'Deploying AI on VPS (Nginx + PM2)',
+            'slug' => 'deploying-ai-on-vps',
+            'item_type' => 'ebook',
+            'description' => 'Checklist-style ebook for shipping FastAPI/Node AI apps behind Nginx, PM2, and Cloudflare.',
+            'level' => 'Intermediate',
+            'duration' => '28 pages',
+            'price_label' => 'Free',
+            'access_url' => '#',
+            'cover_image' => '',
+            'published' => 1,
+            'sort_order' => 6,
+        ],
+    ];
+}
+
+/**
+ * @return array<int, array<string, mixed>>
+ */
+function getPublishedLearningItems(string $typeFilter = ''): array
+{
+    if (!learningTablesReady()) {
+        $items = learningItemsFallback();
+        if ($typeFilter === 'course' || $typeFilter === 'ebook') {
+            return array_values(array_filter($items, static function (array $item) use ($typeFilter): bool {
+                return ($item['item_type'] ?? '') === $typeFilter;
+            }));
+        }
+        return $items;
+    }
+
+    if ($typeFilter === 'course' || $typeFilter === 'ebook') {
+        return dbFetchAll(
+            'SELECT * FROM learning_items WHERE published = 1 AND item_type = :type ORDER BY sort_order ASC, id ASC',
+            ['type' => $typeFilter]
+        );
+    }
+
+    $items = dbFetchAll(
+        'SELECT * FROM learning_items WHERE published = 1 ORDER BY sort_order ASC, id ASC'
+    );
+
+    return $items !== [] ? $items : learningItemsFallback();
+}
+
+/**
+ * Handle student self-enrollment POST from courses.php.
+ */
+function handleCourseEnrollmentSubmission(string $returnPath = 'courses.php'): void
+{
+    if (!isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD'] !== 'POST') {
+        return;
+    }
+
+    if (!isset($_POST['enrollment_form']) || $_POST['enrollment_form'] !== '1') {
+        return;
+    }
+
+    if (isset($_POST['enrollment_return']) && trim((string) $_POST['enrollment_return']) !== '') {
+        $returnPath = trim((string) $_POST['enrollment_return']);
+    }
+
+    ensureSession();
+
+    if (!publicCsrfCheck()) {
+        setFlash('Your session expired. Please try again.', 'error');
+        redirect($returnPath);
+    }
+
+    $honeypot = isset($_POST['website']) ? trim((string) $_POST['website']) : '';
+    if ($honeypot !== '') {
+        redirect($returnPath);
+    }
+
+    $name = isset($_POST['name']) ? trim((string) $_POST['name']) : '';
+    $email = isset($_POST['email']) ? trim((string) $_POST['email']) : '';
+    $message = isset($_POST['message']) ? trim((string) $_POST['message']) : '';
+    $itemId = isset($_POST['learning_item_id']) ? (int) $_POST['learning_item_id'] : 0;
+
+    if ($name === '') {
+        setFlash('Please enter your name.', 'error');
+        redirect($returnPath);
+    }
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        setFlash('Please enter a valid email address.', 'error');
+        redirect($returnPath);
+    }
+
+    if ($itemId < 1) {
+        setFlash('Please select a course or e-book.', 'error');
+        redirect($returnPath);
+    }
+
+    $item = null;
+    if (learningTablesReady()) {
+        $item = dbFetchOne(
+            'SELECT * FROM learning_items WHERE id = :id AND published = 1 LIMIT 1',
+            ['id' => $itemId]
+        );
+    } else {
+        foreach (learningItemsFallback() as $fallbackItem) {
+            if ((int) $fallbackItem['id'] === $itemId) {
+                $item = $fallbackItem;
+                break;
+            }
+        }
+    }
+
+    if ($item === null) {
+        setFlash('That course or e-book is not available.', 'error');
+        redirect($returnPath);
+    }
+
+    if (function_exists('mb_substr')) {
+        $name = mb_substr($name, 0, 128);
+        $email = mb_substr($email, 0, 255);
+        $message = mb_substr($message, 0, 2000);
+    } else {
+        $name = substr($name, 0, 128);
+        $email = substr($email, 0, 255);
+        $message = substr($message, 0, 2000);
+    }
+
+    if (learningTablesReady()) {
+        dbExecute(
+            'INSERT INTO enrollments (learning_item_id, name, email, message, created_at)
+             VALUES (:item_id, :name, :email, :message, NOW())',
+            [
+                'item_id' => $itemId,
+                'name' => $name,
+                'email' => $email,
+                'message' => $message !== '' ? $message : null,
+            ]
+        );
+    }
+
+    $title = isset($item['title']) ? (string) $item['title'] : 'your selection';
+    $accessUrl = isset($item['access_url']) ? trim((string) $item['access_url']) : '';
+    $flash = 'You are enrolled in "' . $title . '". Check your inbox for next steps.';
+    if ($accessUrl !== '' && $accessUrl !== '#') {
+        $flash .= ' You can access it here: ' . $accessUrl;
+    }
+
+    setFlash($flash, 'success');
+    redirect($returnPath . '#enroll');
 }
 
 /**
@@ -516,9 +774,13 @@ function deleteProjectImageFile($storedPath = null)
 function projectCategoryOptions(): array
 {
     return [
-        'ai'                 => 'AI',
+        'ai-rag'             => 'AI / RAG',
+        'full-stack-saas'    => 'Full-Stack SaaS',
+        'edtech'             => 'EdTech',
         'automation'         => 'Automation',
         'machine-learning'   => 'Machine Learning',
+        'seo-web-product'    => 'SEO / Web Product',
+        'ai'                 => 'AI',
         'web-development'    => 'Web Development',
         'ai-automation'      => 'AI Automation',
         'calligraphy'        => 'Calligraphy',
@@ -533,10 +795,12 @@ function projectCategoryOptions(): array
 function portfolioCategoryPages(): array
 {
     return [
-        'ai-automation'    => 'ai-automation.php',
-        'calligraphy'      => 'calligraphy.php',
-        'web-development'  => 'web-development.php',
-        'machine-learning' => 'machine-learning.php',
+        'ai-rag'           => 'portfolio.php?category=ai-rag',
+        'full-stack-saas'  => 'portfolio.php?category=full-stack-saas',
+        'edtech'           => 'portfolio.php?category=edtech',
+        'automation'       => 'portfolio.php?category=automation',
+        'machine-learning' => 'portfolio.php?category=machine-learning',
+        'seo-web-product'  => 'portfolio.php?category=seo-web-product',
     ];
 }
 
@@ -1003,9 +1267,15 @@ function getUnreadMessageCount(): int
 function serviceIconOptions(): array
 {
     return [
-        'monitor' => 'Monitor',
-        'notes'   => 'Notes',
-        'laptop'  => 'Laptop',
+        'monitor'  => 'Monitor',
+        'notes'    => 'Notes',
+        'laptop'   => 'Laptop',
+        'robot'    => 'Robot / AI',
+        'database' => 'Database',
+        'workflow' => 'Workflow',
+        'layers'   => 'Layers / Code',
+        'chart'    => 'Chart / ML',
+        'search'   => 'Search / SEO',
     ];
 }
 

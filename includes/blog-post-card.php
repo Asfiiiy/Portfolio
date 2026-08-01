@@ -16,8 +16,8 @@ $hasImage = !empty($post['image']);
 
 ?>
         <div class="col-lg-6 p-3">
-          <a href="post.php?slug=<?= e((string) $post['slug']) ?>" class="text-decoration-none text-dark">
-          <div class="post-item p-3 border rounded-5 h-100">
+          <a href="post.php?slug=<?= e((string) $post['slug']) ?>" class="text-decoration-none">
+          <div class="post-item p-3 border h-100">
             <div class="row g-md-5">
               <?php if ($hasImage): ?>
               <div class="col-lg-5">

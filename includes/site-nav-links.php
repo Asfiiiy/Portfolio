@@ -16,11 +16,17 @@ if (!isset($navLinkClass) || !is_callable($navLinkClass)) {
                 <a class="<?= e($navLinkClass('home')) ?>" href="index.php">Home</a>
               </li>
               <li class="nav-item">
-                <a class="<?= e($navLinkClass('portfolio')) ?>" href="portfolio.php">Portfolio</a>
+                <a class="<?= e($navLinkClass('services')) ?>" href="index.php#services">Services</a>
               </li>
               <li class="nav-item">
-                <a class="<?= e($navLinkClass('blog')) ?>" href="blog.php">Blog</a>
+                <a class="<?= e($navLinkClass('portfolio')) ?>" href="index.php#portfolio">Work</a>
               </li>
               <li class="nav-item">
-                <a class="<?= e($navLinkClass('contact')) ?>" href="contact.php">Contact</a>
+                <a class="<?= e($navLinkClass('courses')) ?>" href="courses.php">Learn</a>
+              </li>
+              <li class="nav-item">
+                <a class="<?= e($navLinkClass('about')) ?>" href="index.php#about">About</a>
+              </li>
+              <li class="nav-item">
+                <a class="<?= e($navLinkClass('contact')) ?>" href="index.php#contact">Contact</a>
               </li>

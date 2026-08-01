@@ -56,11 +56,12 @@
 
       function applyFilter(categorySlug) {
         var visibleCount = 0;
+        var showAll = !categorySlug || categorySlug === '*';
 
         $items.each(function() {
           var $item = $(this);
           var itemCategory = ($item.attr('data-portfolio-category') || '').toLowerCase();
-          var show = itemCategory === categorySlug.toLowerCase();
+          var show = showAll || itemCategory === String(categorySlug).toLowerCase();
           $item.toggleClass('portfolio-item-hidden', !show);
           if (show) {
             visibleCount++;

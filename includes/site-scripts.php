@@ -8,6 +8,7 @@ $includeIsotopeJs = isset($includeIsotopeJs) ? (bool) $includeIsotopeJs : false;
 $includeMainJs = isset($includeMainJs) ? (bool) $includeMainJs : false;
 
 ?>
+  <script src="js/site-chrome.js"></script>
   <script src="js/jquery-1.11.0.min.js"></script>
 
   <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"

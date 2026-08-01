@@ -15,20 +15,39 @@ if ($heroNameLine1 === '' && $heroNameLine2 === '') {
     $heroNameLine2 = isset($nameParts[1]) ? $nameParts[1] : '';
 }
 
-$contactEmail = setting($settings, 'contact_email', 'contact@yourwebsite.com');
-$footerNewsletter = setting($settings, 'footer_newsletter_text', 'Subscribe to newsletter to get some updates related with branding, designs and more.');
+$contactEmail = setting(
+    $settings,
+    'contact_email',
+    setting($settings, 'social_email', 'hello@zeviqai.co.uk')
+);
+$footerNewsletter = setting(
+    $settings,
+    'footer_newsletter_text',
+    'AI Engineer & Full-Stack Developer · ZevIQ AI'
+);
+$siteTagline = setting($settings, 'site_tagline', 'AI Engineer & Full-Stack Developer');
+
+if (defined('SITE_URL') && SITE_URL !== '') {
+    $site_url = rtrim((string) SITE_URL, '/');
+} else {
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (isset($_SERVER['SERVER_PORT']) && (string) $_SERVER['SERVER_PORT'] === '443');
+    $host = isset($_SERVER['HTTP_HOST']) ? (string) $_SERVER['HTTP_HOST'] : 'localhost';
+    $site_url = rtrim(($https ? 'https' : 'http') . '://' . $host, '/');
+}
 
 $headerSocials = [
-    ['symbol' => 'skype', 'url' => setting($settings, 'social_skype', '#')],
-    ['symbol' => 'snapchat', 'url' => setting($settings, 'social_snapchat', '#')],
-    ['symbol' => 'telegram', 'url' => setting($settings, 'social_telegram', '#')],
-    ['symbol' => 'tumblr', 'url' => setting($settings, 'social_tumblr', '#')],
-    ['symbol' => 'twitter', 'url' => setting($settings, 'social_twitter', '#')],
-    ['symbol' => 'whatsapp', 'url' => setting($settings, 'social_whatsapp', '#')],
+    ['symbol' => 'linkedin', 'url' => setting($settings, 'social_linkedin', '#')],
     ['symbol' => 'github', 'url' => setting($settings, 'social_github', '#')],
+    ['symbol' => 'instagram', 'url' => setting($settings, 'social_instagram', '#')],
     ['symbol' => 'facebook', 'url' => setting($settings, 'social_facebook', '#')],
-    ['symbol' => 'messenger', 'url' => setting($settings, 'social_messenger', '#')],
-    ['symbol' => 'behance', 'url' => setting($settings, 'social_behance', '#')],
+    ['symbol' => 'gmail', 'url' => setting($settings, 'social_gmail', 'mailto:hello@zeviqai.co.uk')],
 ];
 
 $footerSocials = $headerSocials;
+
+$social_linkedin = setting($settings, 'social_linkedin', '#');
+$social_github = setting($settings, 'social_github', '#');
+$social_instagram = setting($settings, 'social_instagram', '#');
+$social_facebook = setting($settings, 'social_facebook', '#');
+$social_gmail = setting($settings, 'social_gmail', 'mailto:hello@zeviqai.co.uk');

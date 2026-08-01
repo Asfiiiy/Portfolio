@@ -118,7 +118,7 @@ require __DIR__ . '/includes/admin-header.php';
           <option value="<?= e($value) ?>" <?= $form['icon'] === $value ? 'selected' : '' ?>><?= e($label) ?></option>
         <?php endforeach; ?>
       </select>
-      <p class="form-hint">Matches SVG icons on the public site: monitor, notes, laptop.</p>
+      <p class="form-hint">Matches SVG icons on the public site (robot, database, workflow, layers, chart, search, monitor, notes, laptop).</p>
     </div>
 
     <div class="form-group">

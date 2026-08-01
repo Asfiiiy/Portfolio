@@ -1,4 +1,6 @@
 <?php
 
-$PORTFOLIO_CATEGORY = 'Machine Learning';
-require __DIR__ . '/portfolio.php';
+declare(strict_types=1);
+
+header('Location: portfolio.php', true, 301);
+exit;

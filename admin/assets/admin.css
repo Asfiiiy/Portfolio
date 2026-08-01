@@ -24,20 +24,20 @@
 }
 
 :root {
-  --coral: #F0756C;
-  --coral-dark: #e05f55;
-  --teal: #4BA1A7;
+  --coral: #FF6B1A;
+  --coral-dark: #E85A0F;
+  --teal: #C45A1A;
   --black: #111111;
   --gray: #777777;
   --gray-light: #f3f3f3;
   --white: #ffffff;
-  --yellow-soft: #EFEAEA;
-  --green-soft: #F5F8F1;
+  --yellow-soft: #FFF4ED;
+  --green-soft: #1A1A1A;
   --sidebar-w: 260px;
   --topbar-h: 64px;
   --radius: 12px;
   --shadow: 0 4px 24px rgba(17, 17, 17, 0.08);
-  --font: "Work Sans", system-ui, sans-serif;
+  --font: "Inter", "Work Sans", system-ui, sans-serif;
 }
 
 *,

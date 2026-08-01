@@ -19,6 +19,17 @@ if (isset($_POST['message']) && trim((string) $_POST['message']) !== '') {
     $messageValue = $interestValue;
 }
 
+$projectTypeValue = isset($_POST['project_type']) ? (string) $_POST['project_type'] : '';
+$projectTypeOptions = [
+    '' => 'Select project type',
+    'AI Chatbot / LLM App' => 'AI Chatbot / LLM App',
+    'RAG Pipeline' => 'RAG Pipeline',
+    'Automation (n8n)' => 'Automation (n8n)',
+    'Full-Stack Platform' => 'Full-Stack Platform',
+    'ML / Data Engineering' => 'ML / Data Engineering',
+    'Other' => 'Other',
+];
+
 ?>
 <?php if ($contactFlash !== null): ?>
 <div class="alert contact-alert rounded-4 mb-4 <?= $contactFlash['type'] === 'error' ? 'alert-danger' : 'alert-success' ?>" role="alert">
@@ -34,20 +45,31 @@ if (isset($_POST['message']) && trim((string) $_POST['message']) !== '') {
     <input type="text" name="website" id="website" tabindex="-1" autocomplete="off">
   </div>
   <div class="mb-3">
-    <input type="text" class="form-control p-3 rounded-4" name="name" id="name" required
-      placeholder="your name" value="<?= e(isset($_POST['name']) ? (string) $_POST['name'] : '') ?>">
+    <label class="form-label text-secondary small text-uppercase" style="letter-spacing:0.08em;" for="name">Name</label>
+    <input type="text" class="form-control p-3" name="name" id="name" required
+      placeholder="Your name" value="<?= e(isset($_POST['name']) ? (string) $_POST['name'] : '') ?>" autocomplete="name">
   </div>
   <div class="mb-3">
-    <input type="email" class="form-control p-3 rounded-4" name="email" id="email" required
-      placeholder="your email" value="<?= e(isset($_POST['email']) ? (string) $_POST['email'] : '') ?>">
+    <label class="form-label text-secondary small text-uppercase" style="letter-spacing:0.08em;" for="email">Email</label>
+    <input type="email" class="form-control p-3" name="email" id="email" required
+      placeholder="Your email" value="<?= e(isset($_POST['email']) ? (string) $_POST['email'] : '') ?>" autocomplete="email">
   </div>
   <div class="mb-3">
-    <textarea class="form-control p-3 rounded-4" name="message" id="message" rows="5" required
-      placeholder="your message"><?= e($messageValue) ?></textarea>
+    <label class="form-label text-secondary small text-uppercase" style="letter-spacing:0.08em;" for="project_type">Project type</label>
+    <select class="form-control form-select p-3" name="project_type" id="project_type" required>
+      <?php foreach ($projectTypeOptions as $value => $label): ?>
+      <option value="<?= e($value) ?>" <?= $projectTypeValue === $value ? 'selected' : '' ?>><?= e($label) ?></option>
+      <?php endforeach; ?>
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label text-secondary small text-uppercase" style="letter-spacing:0.08em;" for="message">Message</label>
+    <textarea class="form-control p-3" name="message" id="message" rows="5" required
+      placeholder="Tell me about your project"><?= e($messageValue) ?></textarea>
   </div>
   <div class="d-grid">
-    <button type="submit" class="btn btn-dark btn-lg text-uppercase rounded-4">
-      Submit
+    <button type="submit" class="btn btn-primary btn-lg text-uppercase">
+      Send Message
     </button>
   </div>
 </form>

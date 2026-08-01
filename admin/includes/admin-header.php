@@ -21,6 +21,7 @@ $navItems = [
     'services'     => ['label' => 'Services',          'url' => 'services.php'],
     'testimonials' => ['label' => 'Testimonials',      'url' => 'testimonials.php'],
     'faqs'         => ['label' => 'FAQs',              'url' => 'faqs.php'],
+    'enrollments'  => ['label' => 'Enrollments',       'url' => 'enrollments.php'],
     'messages'     => ['label' => 'Messages',          'url' => 'messages.php'],
     'settings'     => ['label' => 'Site Settings',     'url' => 'settings.php'],
     'password'     => ['label' => 'Change Password',   'url' => 'change-password.php'],
